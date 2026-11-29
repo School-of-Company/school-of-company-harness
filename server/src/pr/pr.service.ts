@@ -120,7 +120,8 @@ export class PrService {
     // (`.claude/rules/server.md` — 방어 로직 없이 예외를 던지는 정책).
     const catalogRoot = this.catalogService.getCatalogRoot();
     const catalog = this.catalogService.listItems();
-    const selectedItems = itemIds.map((id) => {
+    // 같은 id가 두 번 오면 PR 본문에 플랫폼 배지가 겹쳐 찍힌다 (`Claude`, `Claude`).
+    const selectedItems = [...new Set(itemIds)].map((id) => {
       const item = catalog.find((candidate) => candidate.id === id);
       if (!item) throw new Error(`Unknown catalog item: ${id}`);
       return item;
