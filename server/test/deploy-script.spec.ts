@@ -120,6 +120,7 @@ describe('deploy.sh', () => {
     ['.agents/shared/doc.md'],
     ['.claude/hooks/modules/x/preToolUse.sh'],
     ['.claude/templates/settings-hooks.json'],
+    ['.claude/rules/test-policy.md'],
   ])('%s 변경도 카탈로그 변경으로 본다', (path) => {
     const before = git('rev-parse', 'HEAD');
     commit(path, `change ${path}`);
@@ -128,7 +129,6 @@ describe('deploy.sh', () => {
 
   it('이 레포 자신을 위한 파일만 바뀌면 갱신 PR을 열지 않는다', () => {
     const before = git('rev-parse', 'HEAD');
-    commit('.claude/rules/server.md', 'rules');
     commit('CLAUDE.md', 'docs');
     const { status, out } = deploy(before);
     expect(status).toBe(0);

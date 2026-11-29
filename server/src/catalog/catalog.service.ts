@@ -59,8 +59,8 @@ function buildItem(
  * - `.agents/skills/<name>/`  → `codex/skills/<name>`  (Codex는 스킬 경로만 다름)
  * - `.codex/agents/<name>.toml` → `codex/agents/<name>`
  * - `.codex/hooks/modules/<name>/` → `codex/hooks/<name>`
- * - `.claude/rules/harness/<name>.md` → `claude/rules/<name>` (Claude 전용. 바로 위 `.claude/rules/`는
- *   이 레포 자신의 규칙이라 배포 대상이 아니다)
+ * - `.claude/rules/<name>.md` → `claude/rules/<name>` (Claude 전용. `description`이 있는 파일만 —
+ *   없는 파일은 이 레포 자신의 규칙이다)
  *
  * `path` 필드는 카탈로그 내 경로이면서 **동시에 대상 레포에 배포될 경로**다 (1:1 대응이라
  * 별도 매핑 테이블이 필요 없음 — `catalog/` 같은 래퍼 디렉터리를 두지 않은 이유).
@@ -130,11 +130,12 @@ export class CatalogService {
   }
 
   /**
-   * 배포용 규칙은 `.claude/rules/harness/`에만 둔다. `.claude/rules/` 바로 아래 파일은 이 레포를
-   * 다루는 규칙(카탈로그·서버 관례)이라 다른 레포로 보내면 안 된다.
+   * 규칙은 `.claude/rules/<name>.md`에 그대로 배포한다. 같은 폴더에 이 레포 자신의 규칙(카탈로그·서버
+   * 관례)도 있어서, frontmatter에 `description`이 있는 파일만 배포 대상으로 본다. 하위 폴더를 따로
+   * 두면 대상 레포에도 그 폴더가 생긴다.
    */
   private scanClaudeRules(): CatalogItem[] {
-    const base = '.claude/rules/harness';
+    const base = '.claude/rules';
     return safeReaddir(join(this.catalogRoot, base))
       .filter((name) => name.endsWith('.md'))
       .map((file) =>
@@ -144,7 +145,8 @@ export class CatalogService {
           `${base}/${file}`,
           join(this.catalogRoot, base, file),
         ),
-      );
+      )
+      .filter((item) => item.description);
   }
 
   private scanCodexSkills(): CatalogItem[] {
