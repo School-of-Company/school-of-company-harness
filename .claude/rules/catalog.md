@@ -31,6 +31,11 @@ is the catalog metadata — commit a file to the right location and the web app 
     adopts a tool we don't have a module for, add the module rather than widening an existing one —
     `eslint` and `oxlint` are separate items for this reason.
 
+- **Claude rule**: `.claude/rules/harness/<name>.md`, with a `description` in the frontmatter (and
+  `paths:` if it applies only to some files). Only this subdirectory ships — the files directly under
+  `.claude/rules/` are this repo's own conventions and must never reach a target repo. Rules are
+  Claude-only: Codex has no rules directory, so there is no mirror
+
 Every item is mirrored for Codex unless it's genuinely Claude-only:
 
 - **Codex skill**: `.agents/skills/<name>/SKILL.md` — mirror of the Claude skill, adapted per the rules below
