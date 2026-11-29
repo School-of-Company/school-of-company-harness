@@ -6,6 +6,7 @@ export type CatalogCategory =
   | 'claude-skill'
   | 'claude-agent'
   | 'claude-hook'
+  | 'claude-rule'
   | 'codex-skill'
   | 'codex-agent'
   | 'codex-hook';
