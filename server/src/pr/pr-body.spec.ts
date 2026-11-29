@@ -30,6 +30,16 @@ describe('buildPrTitle', () => {
     );
   });
 
+  it('규칙은 훅 다음 그룹으로 센다', () => {
+    expect(
+      buildPrTitle([
+        item('claude-rule', 'test-policy'),
+        item('claude-skill', 'test'),
+        item('claude-rule', 'report-style'),
+      ]),
+    ).toBe('[global] 하네스 동기화 — 스킬 1 · 규칙 2');
+  });
+
   it('plain이면 접두어 없이 `하네스 동기화 —`로 시작한다', () => {
     expect(buildPrTitle([item('claude-skill', 'test')], 'plain')).toBe(
       '하네스 동기화 — test 스킬',

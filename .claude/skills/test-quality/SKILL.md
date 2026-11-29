@@ -55,6 +55,10 @@ A test is **kept regardless** when any of these holds:
 - It looks like a regression test for a past bug
 - You are not sure
 
+The keep list protects tests the repository **already has**. New tests you add are unit tests of core
+business logic. Write a regression or integration test only when you need one while developing, and
+delete it before committing.
+
 A single weak `it` inside an otherwise useful file is not a reason to drop the file. Weigh the file by its
 strongest test.
 
@@ -66,8 +70,8 @@ not up front.
 
 ## Step 3 — Fix or Remove
 
-- Weak by rule 1 or 2: rewrite it to assert an outcome through a real seam (the real collaborator, an
-  in-memory fake, or the HTTP layer), or delete it if an integration test already covers the outcome
+- Weak by rule 1 or 2: rewrite it as a unit test that asserts an outcome through a real seam (the real
+  collaborator or an in-memory fake), or delete it if an existing test already covers the outcome
 - Weak by rule 3: delete it
 - Weak by rule 4: delete the weaker copy, and say in the commit which test still covers the behaviour
 - Never delete a test without naming what covers its behaviour afterwards, or stating that nothing does

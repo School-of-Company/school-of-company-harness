@@ -8,7 +8,7 @@ const SOURCE_REPO_URL = `https://github.com/${SOURCE_REPO}`;
 /**
  * 내부 카테고리(플랫폼별로 6종)를 사용자에게 보여줄 3개 그룹으로 접는다.
  * PR을 읽는 사람에겐 "이게 Claude용인지 Codex용인지"는 배지로 따로 표시하므로,
- * 그룹은 기능 종류(스킬/에이전트/훅)로만 나누는 게 읽기 쉽다.
+ * 그룹은 기능 종류(스킬/에이전트/훅/규칙)로만 나누는 게 읽기 쉽다.
  */
 const GROUP_LABELS: Record<string, string> = {
   'claude-skill': '스킬',
@@ -17,10 +17,11 @@ const GROUP_LABELS: Record<string, string> = {
   'codex-agent': '에이전트',
   'claude-hook': '훅',
   'codex-hook': '훅',
+  'claude-rule': '규칙',
 };
 
 /** 출력 순서를 고정해, 선택 순서와 무관하게 PR 형태가 항상 일정하도록 한다. */
-const GROUP_ORDER = ['스킬', '에이전트', '훅'];
+const GROUP_ORDER = ['스킬', '에이전트', '훅', '규칙'];
 
 function platformOf(item: CatalogItem): 'Claude' | 'Codex' {
   return item.category.startsWith('claude') ? 'Claude' : 'Codex';
