@@ -16,8 +16,7 @@ Most of this repo is hidden directories, because **the catalog's source paths ar
 
 ```
 .claude/            catalog — Claude Code items, and the rules for this repo
-  rules/*.md        conventions, scoped by `paths:` frontmatter (imported below)
-  rules/harness/    catalog — rules shipped to target repos (Claude only; the files above are this repo's own)
+  rules/*.md        catalog rules (with `description`) + this repo's own conventions (without; imported below)
   skills/<name>/    SKILL.md (+ references/, scripts/)
   agents/<name>.md
   hooks/            preToolUse.sh + postToolUse.sh dispatchers
@@ -37,7 +36,7 @@ only calls this server's API and never touches GitHub App credentials.
 ## How a PR Gets Made
 
 1. Web calls `GET /repos` → every repo the App is installed on (App JWT → installation token → list)
-2. Web calls `GET /catalog` → 94 items, scanned from the paths above
+2. Web calls `GET /catalog` → 98 items, scanned from the paths above
 3. Web calls `GET /repos/:owner/:repo/recommendation` → which items fit that repo, with reasons
 4. User checks items, clicks Create PR → `POST /pr`
 5. Server collects the selected files, resolves hook dependencies, **drops files the target already has
@@ -139,7 +138,7 @@ reverse proxy the infra team operates.
 to one command, `~/deploy-harness.sh`, which pulls and then runs `server/scripts/deploy.sh`: a
 catalog-only change stops after the pull, a `server/` change also runs `npm ci`, build, restart and a
 `GET /catalog` check. Deploys never run in parallel. A deploy whose commits touched the catalog paths
-(`.claude/{skills,agents,hooks,templates,shared}`, `.agents`, `.codex`) then opens update PRs, aimed at `develop`, on the repos
+(`.claude/{skills,agents,hooks,templates,shared,rules}`, `.agents`, `.codex`) then opens update PRs, aimed at `develop`, on the repos
 already using the harness — PRs only, never merged — and the run summary lists which. It compares against
 the commit this VM last deployed, so cancelled intermediate runs don't hide a change; a failed update is not
 retried by the next deploy, so run the workflow by hand with `update-repos`. To deploy by hand (or to look at
@@ -166,7 +165,7 @@ that `npm ci` accepts the lockfile; npm 10 reports it as out of sync.
   escapes, and GitHub hands out PKCS#1 while `@octokit/auth-app` wants PKCS#8 (converted in
   `installation-token/private-key.ts`)
 - A catalog-only change needs the pull but no restart — items are read per request
-- Health check: `GET /catalog` returning 94 items. There is no dedicated health endpoint.
+- Health check: `GET /catalog` returning 98 items. There is no dedicated health endpoint.
 
 **The API has no authentication, deliberately, and it is publicly reachable.** Anyone with the URL can
 list every installed repo (including private repo _names_) and open a PR on one. The blast radius is
