@@ -37,7 +37,11 @@ describe('requirementOf — 이름 규약에서 요구사항을 읽는다', () =
   it('이름에 든 스택을 모두 요구한다 — Spring 아닌 Java 프로젝트를 걸러내기 위해', () => {
     expect(
       requirementOf(
-        item('claude/skills/java-spring-arch', 'java-spring-arch', 'claude-skill'),
+        item(
+          'claude/skills/java-spring-arch',
+          'java-spring-arch',
+          'claude-skill',
+        ),
       ),
     ).toEqual({ stacks: ['java', 'spring'] });
   });
