@@ -22,6 +22,17 @@ describe('detectStack', () => {
     expect(detected.stacks).not.toContain('typescript');
   });
 
+  it('Cargo 워크스페이스 (cookie-oven 형태)면 rustfmt·clippy 훅이 의미를 가진다', () => {
+    const detected = detectStack({
+      languages: ['Rust'],
+      files: ['Cargo.toml', 'crates/common/Cargo.toml'],
+      dependencies: [],
+    });
+
+    expect(detected.stacks).toEqual(['rust']);
+    expect(detected.tools).toEqual(['rustfmt', 'clippy']);
+  });
+
   it('Next.js + TypeScript 저장소 (school-of-company-official 형태)', () => {
     const detected = detectStack({
       languages: ['TypeScript', 'JavaScript'],
@@ -64,7 +75,12 @@ describe('detectStack', () => {
     // 루트만 스캔하던 시절에는 oxlint를 못 찾아 훅이 "해당 없음"으로 나왔다.
     const detected = detectStack({
       languages: ['TypeScript'],
-      files: ['README.md', 'server/package.json', 'server/oxlint.json', 'server/tsconfig.json'],
+      files: [
+        'README.md',
+        'server/package.json',
+        'server/oxlint.json',
+        'server/tsconfig.json',
+      ],
       dependencies: ['oxlint', 'vitest'],
     });
 

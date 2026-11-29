@@ -1,4 +1,3 @@
-
 /**
  * "이 저장소가 무엇으로 만들어졌는지"를 정규화한 형태.
  *
@@ -26,7 +25,12 @@ const FILE_SIGNALS: { pattern: RegExp; stacks?: string[]; tools?: string[] }[] =
       stacks: ['python'],
     },
     { pattern: /^go\.mod$/, stacks: ['go'] },
-    { pattern: /^Cargo\.toml$/, stacks: ['rust'] },
+    // rustfmt·clippy는 rustup 기본 구성이라 Cargo 프로젝트면 따로 선언하지 않아도 쓴다.
+    {
+      pattern: /^Cargo\.toml$/,
+      stacks: ['rust'],
+      tools: ['rustfmt', 'clippy'],
+    },
     {
       pattern: /^tsconfig(\..+)?\.json$/,
       stacks: ['typescript'],
@@ -77,7 +81,8 @@ const BUILD_SCRIPT_SIGNALS: {
   { pattern: /org\.jlleitschuh\.gradle\.ktlint|ktlint/, tools: ['ktlint'] },
   { pattern: /com\.diffplug\.spotless|spotless/, tools: ['spotless'] },
   {
-    pattern: /org\.springframework\.boot|spring-boot-starter|spring-webmvc|spring-context/,
+    pattern:
+      /org\.springframework\.boot|spring-boot-starter|spring-webmvc|spring-context/,
     stacks: ['spring'],
   },
   { pattern: /<artifactId>spring-boot/, stacks: ['spring'] },
