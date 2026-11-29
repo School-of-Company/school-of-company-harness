@@ -32,10 +32,11 @@ cd "$(dirname "$0")/../.."
 after="$(git rev-parse HEAD)"
 health_url="${HEALTH_URL:-http://localhost:80/catalog}"
 
-# 배포되는 카탈로그 항목의 경로. `.claude/rules`는 이 레포 자신을 위한 규칙이라 대상 레포에 가지 않는다.
+# 배포되는 카탈로그 항목의 경로. `.claude/rules`에는 이 레포 자신의 규칙도 섞여 있지만, 그것만 바뀌면
+# 갱신할 항목이 없어 PR 없이 끝난다.
 catalog_changed() {
   git diff --name-only "$before" "$after" |
-    grep -qE '^(\.claude/(skills|agents|hooks|templates|shared)/|\.agents/|\.codex/)'
+    grep -qE '^(\.claude/(skills|agents|hooks|templates|shared|rules)/|\.agents/|\.codex/)'
 }
 
 update_repos() {
