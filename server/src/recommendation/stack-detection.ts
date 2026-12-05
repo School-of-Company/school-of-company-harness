@@ -70,7 +70,7 @@ const DEPENDENCY_SIGNALS: {
 ];
 
 /**
- * 빌드 스크립트(Gradle·Maven) 본문에서 드러나는 것들 — 플러그인이나 의존성으로만 선언되는 경우가
+ * 빌드 스크립트(Gradle·Maven)와 Python 의존성 파일 본문에서 드러나는 것들 — 플러그인이나 의존성으로만 선언되는 경우가
  * 많아서, 파일 이름만으로는 알 수 없다.
  */
 const BUILD_SCRIPT_SIGNALS: {
@@ -91,6 +91,8 @@ const BUILD_SCRIPT_SIGNALS: {
     pattern: /kotlin\(["']jvm["']\)|org\.jetbrains\.kotlin/,
     stacks: ['kotlin'],
   },
+  // Python은 의존성을 pyproject.toml·requirements*.txt 본문에만 적는다.
+  { pattern: /\bfastapi\b/i, stacks: ['fastapi'] },
 ];
 
 /** GitHub `/languages` 응답의 언어명 → 우리 스택 이름. */
@@ -114,7 +116,7 @@ export interface StackSignals {
   files: string[];
   /** package.json 의존성 이름 (dependencies + devDependencies) */
   dependencies: string[];
-  /** 빌드 스크립트 본문 — `build.gradle(.kts)` 또는 `pom.xml` (있으면) */
+  /** 빌드·의존성 선언 파일 본문 — `build.gradle(.kts)`, `pom.xml`, `pyproject.toml`, `requirements*.txt` (있으면) */
   buildScript?: string;
 }
 

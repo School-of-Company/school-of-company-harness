@@ -61,6 +61,16 @@ describe('requirementOf — 이름 규약에서 요구사항을 읽는다', () =
         item('claude/skills/nestjs-arch', 'nestjs-arch', 'claude-skill'),
       ),
     ).toEqual({ stacks: ['nestjs'] });
+    expect(
+      requirementOf(
+        item('claude/skills/fastapi-arch', 'fastapi-arch', 'claude-skill'),
+      ),
+    ).toEqual({ stacks: ['fastapi'] });
+    expect(
+      requirementOf(
+        item('claude/skills/python-testing', 'python-testing', 'claude-skill'),
+      ),
+    ).toEqual({ stacks: ['python'] });
   });
 
   it('그 밖의 항목은 요구사항이 없다', () => {
@@ -132,6 +142,28 @@ describe('recommendItems', () => {
     expect(byTitle['kotlin-spring-arch']).toBe('not-applicable');
     expect(byTitle.oxlint).toBe('recommended');
     expect(byTitle.ktlint).toBe('not-applicable');
+  });
+
+  it('FastAPI 아닌 Python 저장소에는 fastapi-arch만 빠진다', () => {
+    const pythonCatalog = [
+      item('claude/skills/fastapi-arch', 'fastapi-arch', 'claude-skill'),
+      item('claude/skills/python-testing', 'python-testing', 'claude-skill'),
+    ];
+    const detected = detectStack({
+      languages: ['Python'],
+      files: ['requirements.txt'],
+      dependencies: [],
+      buildScript: 'flask==3.0',
+    });
+
+    const byTitle = Object.fromEntries(
+      recommendItems(pythonCatalog, detected).map((r) => [r.title, r.verdict]),
+    );
+
+    expect(byTitle).toEqual({
+      'fastapi-arch': 'not-applicable',
+      'python-testing': 'recommended',
+    });
   });
 
   it('해당 없음에도 이유가 붙는다 — 화면에서 왜 빠졌는지 보여야 한다', () => {

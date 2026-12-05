@@ -100,6 +100,7 @@ export class RecommendationService {
    * - 파일 경로 전체 — `build.gradle`, `package.json`, `application.yml`, `next.config.*` …
    * - `package.json`의 dependencies·devDependencies — 설정 파일이 없어도 도구가 드러난다
    * - 빌드 스크립트 본문 — Spring Boot·ktlint·spotless는 보통 플러그인으로만 선언된다
+   * - Python 의존성 파일 본문 — FastAPI는 `pyproject.toml`·`requirements*.txt`에만 드러난다
    *
    * 레포마다 없는 파일이 있는 게 정상이라(404), 개별 실패는 신호 하나가 비는 것으로 취급하고
    * 넘어간다 — 한 파일이 없다고 추천 전체를 실패시킬 이유가 없다.
@@ -169,8 +170,17 @@ export class RecommendationService {
       .filter((path) => /(^|\/)(build\.gradle(\.kts)?|pom\.xml)$/.test(path))
       .sort((a, b) => depthOf(a) - depthOf(b))
       .slice(0, 3);
+    // Python 의존성 파일은 JVM 빌드 스크립트와 따로 고른다 — 슬롯을 나눠 쓰면 한쪽이 밀려난다.
+    const pythonDependencyPaths = files
+      .filter((path) =>
+        /(^|\/)(pyproject\.toml|requirements[^/]*\.txt)$/.test(path),
+      )
+      .sort((a, b) => depthOf(a) - depthOf(b))
+      .slice(0, 3);
     const buildScripts = await Promise.all(
-      buildScriptPaths.map((path) => readText(path)),
+      [...buildScriptPaths, ...pythonDependencyPaths].map((path) =>
+        readText(path),
+      ),
     );
     const buildScript = buildScripts.filter(Boolean).join('\n') || undefined;
 
