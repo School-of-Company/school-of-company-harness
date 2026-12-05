@@ -110,6 +110,30 @@ describe('detectStack', () => {
     expect(detected.stacks).toContain('spring');
   });
 
+  it('pyproject.toml 의존성에 fastapi가 있으면 FastAPI 저장소다', () => {
+    const detected = detectStack({
+      languages: ['Python'],
+      files: ['pyproject.toml', 'app/main.py'],
+      dependencies: [],
+      buildScript: `[project]
+dependencies = ["fastapi[standard]>=0.115", "sqlalchemy>=2"]`,
+    });
+    expect(detected.stacks).toEqual(
+      expect.arrayContaining(['python', 'fastapi']),
+    );
+  });
+
+  it('Django 저장소는 FastAPI로 보지 않는다', () => {
+    const detected = detectStack({
+      languages: ['Python'],
+      files: ['requirements.txt', 'manage.py'],
+      dependencies: [],
+      buildScript: 'Django==5.1\npsycopg[binary]==3.2',
+    });
+    expect(detected.stacks).toContain('python');
+    expect(detected.stacks).not.toContain('fastapi');
+  });
+
   it('근거를 함께 돌려준다', () => {
     const detected = detectStack({
       languages: ['Kotlin'],
