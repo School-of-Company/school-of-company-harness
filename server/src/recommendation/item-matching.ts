@@ -20,6 +20,7 @@ const KNOWN_STACKS = [
   'kotlin',
   'java',
   'nestjs',
+  'fastapi',
   'nextjs',
   'react',
   'node',
