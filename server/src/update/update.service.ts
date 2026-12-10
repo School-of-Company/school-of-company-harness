@@ -11,6 +11,23 @@ import { PrService } from '../pr/pr.service.js';
 import { ReposService, type RegisteredRepo } from '../repos/repos.service.js';
 import { findInstalledItems } from './installed-items.js';
 
+// web·client 레포에는 자동 업데이트를 보내지 않기로 했다. 이름의 `-` 토큰으로 판단한다
+// (`Expo-Web`, `Gwangsan-iOS`). `Application`, `github-app` 같은 서버 레포는 걸리지 않는다.
+const CLIENT_TOKENS = new Set([
+  'web',
+  'client',
+  'frontend',
+  'android',
+  'ios',
+  'official',
+]);
+export function isClientRepo(repo: string): boolean {
+  return repo
+    .toLowerCase()
+    .split('-')
+    .some((token) => CLIENT_TOKENS.has(token));
+}
+
 export type UpdateStatus =
   /** 하네스 항목을 쓰고 있지 않은 레포 */
   | 'no-harness'
@@ -95,7 +112,8 @@ export class UpdateService {
       ({ owner, repo }) => {
         const name = `${owner}/${repo}`;
         if (name.toLowerCase() === SOURCE_REPO.toLowerCase()) return false;
-        return only ? only.includes(name) : owner.toLowerCase() === sourceOwner;
+        if (only) return only.includes(name);
+        return owner.toLowerCase() === sourceOwner && !isClientRepo(repo);
       },
     );
     const catalog = this.catalogService.listItems();
