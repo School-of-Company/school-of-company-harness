@@ -121,7 +121,8 @@ a repo with an open `harness/*` PR is skipped. It runs where the App credentials
 hand it is the way to retry one that failed, or to preview with the dry-run. `--base develop` points the PRs at
 the integration branch and skips the repos that have none (it never falls back to the default branch, which
 is usually the one that deploys); the automatic run after a deploy does exactly that, so a repo with no `develop` is only reached by hand (`update-repos` in the workflow, or `npm run update:repos -- --apply`). Without `--only` it covers just
-the catalog repo's own account.
+the catalog repo's own account, minus web/client repos (a `-` token of `web`, `client`, `frontend`, `android`,
+`ios` or `official` in the name — `update/update.service.ts`); `--only` still reaches them.
 
 ESM project (`"type": "module"`, `moduleResolution: nodenext`): relative imports need the `.js`
 extension, and there is no `__dirname` — use `import.meta.url`.

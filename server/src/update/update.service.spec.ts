@@ -291,6 +291,33 @@ describe('UpdateService.run', () => {
     expect(octokit.rest.git.getTree).not.toHaveBeenCalled();
   });
 
+  describe('web·client 레포', () => {
+    it('--only가 없으면 자동 업데이트 대상에서 뺀다', async () => {
+      const { service } = setup({
+        repos: [
+          repoOf('Expo-Web'),
+          repoOf('Gwangsan-iOS'),
+          repoOf('Dovi-github-app'),
+        ],
+        trees: { 'Dovi-github-app': treeOf('x') },
+      });
+      const results = await service.run({ apply: false });
+      expect(results.map((r) => r.repo)).toEqual(['Dovi-github-app']);
+    });
+
+    it('사람이 --only로 이름을 적으면 그대로 처리한다', async () => {
+      const { service } = setup({
+        repos: [repoOf('Expo-Web')],
+        trees: { 'Expo-Web': treeOf('x') },
+      });
+      const results = await service.run({
+        apply: false,
+        only: ['School-of-Company/Expo-Web'],
+      });
+      expect(results.map((r) => r.repo)).toEqual(['Expo-Web']);
+    });
+  });
+
   describe('다른 계정의 레포', () => {
     const personal: RegisteredRepo = { ...repoOf('mine'), owner: 'someone' };
 
