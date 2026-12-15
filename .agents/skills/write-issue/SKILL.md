@@ -1,6 +1,6 @@
 ---
 name: write-issue
-description: Turn follow-up work, review findings, deferred scope, or a reported bug into a GitHub issue. Picks the repo's own issue template, checks for duplicates, writes the title and body, and creates it after the user confirms.
+description: Turn follow-up work, review findings, deferred scope, or a reported bug into a GitHub issue. Picks the kind (bug, task, decision), checks for duplicates, writes the title and body, and creates it after the user confirms.
 allowed-tools: Bash(git *:*), Bash(gh issue *:*), Bash(gh label *:*), Bash(bash *create-issue.sh:*), Bash(cat *:*), Bash(ls *:*), Bash(rm ISSUE_BODY*.md:*), Read, Write
 ---
 
@@ -9,8 +9,6 @@ allowed-tools: Bash(git *:*), Bash(gh issue *:*), Bash(gh label *:*), Bash(bash 
 Read what the repo already has before writing anything:
 
 ```bash
-ls .github/ISSUE_TEMPLATE/ 2>/dev/null
-cat .github/ISSUE_TEMPLATE/*.md 2>/dev/null
 gh issue list --state all --limit 100 --search "<keywords>"
 gh label list --limit 100
 ```
@@ -22,18 +20,15 @@ gh label list --limit 100
 - An issue holds work to do. Leave out routine checks (re-running a deploy, eyeballing a dashboard)
   unless the user asks for them.
 
-## Step 2 — Choose the Template
+## Step 2 — Choose the Kind
 
-Match the template to the kind of work, using the names and headings you just read:
+The kind decides the body's shape (Step 4). Match it to the work, not to the repo's issue templates:
 
-| The issue is… | Look for a template like… |
+| The issue is… | Kind |
 |---|---|
-| An observed malfunction with a way to reproduce it | `Bug`, `bug_report`, `버그` |
-| Planned work, a follow-up, a decision to make | `ToDo`, `task`, `feature`, `작업` |
-
-If the repo has issue forms (`*.yml`), use the form's field labels as the body's headings, in order — `gh`
-cannot submit a form, but the reader still expects that shape. If it has no templates, use three
-headings: what is happening now, what should change, and how we will know it is done.
+| An observed malfunction with a way to reproduce it | bug |
+| Planned work, a follow-up, an improvement whose direction is settled | task |
+| Work where the approach is still undecided | decision |
 
 Pick **exactly one** label by meaning from the repo's own list. If nothing fits, attach none — a wrong
 label is worse than no label. Never create a label, and never use ones that people assign by judgment
@@ -54,14 +49,57 @@ this skill, so it is always present.
 
 ## Step 4 — Body
 
-Keep the chosen template's headings and order. Replace every guidance line under a heading with real
-content, leave out the template's frontmatter, and do not add or rename sections.
+A short decision record. One to three sentences or bullets per section; omit a section that has nothing
+real to say — no "없음" placeholders.
 
-- Open with the current state as a fact, then why that is not enough.
-- Write tasks as `- [ ]` actions, followed by a completion condition stated as the resulting state
-  ("the duplicate notification is no longer sent"), not as another action.
-- Put the source (the PR, the review comment, the removed document), open decisions as an options table, and
-  related issues under the template's "other" heading. Write that there are none when there are none.
+**bug** — make it reproducible, nothing more:
+
+```markdown
+## 문제
+<when I do X, I expect Y, but Z happens>
+
+## 재현 방법
+1. …
+
+## 로그·응답
+<the real error, request and response — real payloads over descriptions>
+```
+
+Do not write the root cause, even when you know it. The issue tracks the problem; the analysis goes in
+the PR that fixes it.
+
+**task** — three sections:
+
+```markdown
+## 문제와 이유
+<what is wrong now, and what happens if it is left alone>
+
+## 목표와 범위
+- 하는 것: …
+- 하지 않는 것: …
+
+## 완료 조건
+- <a state someone can check: "`GET /catalog` responds within 200ms", not "improve performance">
+```
+
+**decision** — the task sections, plus:
+
+```markdown
+## 제약과 전제
+<technical limits, policy, deadline, earlier decisions this must respect>
+
+## 검토 중인 대안
+| 대안 | 장점 | 단점 |
+|---|---|---|
+
+## 열린 질문
+- <what is still undecided, and who decides it>
+```
+
+- No checkboxes: the issue closes when the PR that `Closes` it merges, and nobody ticks the boxes. The
+  only exception is delivery split across several PRs — one `- [ ]` per PR, written as an outcome
+- **검토 중인 대안**: only alternatives that actually came up (conversation, review, code). Never invent one
+- Put the source (the PR, the review comment) and related issues as a last line, e.g. `출처: #123`
 - Backtick paths, config keys, endpoints, commands, and identifiers.
 - Assert only what you verified. Mark the rest "not verified yet" in the body.
 - Leave out secrets and personal data — an issue is visible to everyone who can see the repo.
@@ -73,7 +111,7 @@ Write each body to `ISSUE_BODY.md` (numbered when there are several), then show:
 
 ```
 ## 이슈 미리보기
-- 템플릿: <template>
+- 종류: <bug | task | decision>
 - 제목: [scope] description
 - 라벨: <label or none>
 
